@@ -1,100 +1,74 @@
 <!doctype html>
-<html lang="tr">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#111827">
-<title>Çılgın Fabrika</title>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no"><meta name="theme-color" content="#172033"><title>Çılgın Fabrika</title>
 <style>
-:root{--ink:#111827;--pink:#ff4d6d;--yellow:#ffd166;--mint:#06d6a0}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bdcf2;font-family:system-ui,-apple-system,Segoe UI,sans-serif;touch-action:none}
-#game{position:fixed;inset:0}canvas{display:block}
-#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 4px #172033}
-.top{position:absolute;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
-.pill{background:#172033dd;border:2px solid #ffffff35;border-radius:16px;padding:9px 13px;font-weight:800;box-shadow:0 4px 0 #0002}
-#score{color:var(--yellow)}#level{font-size:12px;opacity:.85}
-#message{position:absolute;top:82px;left:50%;transform:translateX(-50%);background:#172033dd;border-radius:14px;padding:9px 14px;font-weight:700;white-space:nowrap;font-size:13px}
-#controls{position:absolute;bottom:22px;left:20px;right:20px;display:flex;justify-content:space-between;align-items:flex-end}
-#stick{width:118px;height:118px;border-radius:50%;background:#17203355;border:3px solid #ffffff88;position:relative;pointer-events:auto;touch-action:none}
-#knob{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:#fff;border:4px solid var(--pink);box-shadow:0 4px 0 #0003}
-#jump{pointer-events:auto;touch-action:none;width:82px;height:82px;border:0;border-radius:50%;background:var(--yellow);color:#332600;font-size:16px;font-weight:1000;box-shadow:0 7px 0 #c58b27}
-#jump:active{transform:translateY(5px);box-shadow:0 2px 0 #c58b27}
-#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#10182799,#101827dd);color:white;padding:24px;text-align:center}
-.panel{width:min(440px,100%);background:#172033f2;border:2px solid #ffffff35;border-radius:26px;padding:26px;box-shadow:0 14px 0 #080d18}
-h1{font-size:clamp(32px,9vw,52px);line-height:.95;margin:0 0 12px;color:var(--yellow);text-shadow:0 4px 0 #a85d19}
-.panel p{line-height:1.5;color:#dbeafe}
-#start{border:0;border-radius:16px;padding:15px 28px;background:var(--pink);color:white;font-weight:1000;font-size:18px;box-shadow:0 6px 0 #a92745}
-#start:active{transform:translateY(4px);box-shadow:0 2px 0 #a92745}
-.small{font-size:12px;color:#aabbd2!important}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9bdcf2;font-family:system-ui,sans-serif;touch-action:none}#game{position:fixed;inset:0}canvas{display:block}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 4px #172033}.top{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;gap:8px}.pill{background:#172033df;border:2px solid #ffffff45;border-radius:16px;padding:9px 12px;font-weight:900;box-shadow:0 4px 0 #0002}#score{color:#ffd166}#hint{position:absolute;top:72px;left:50%;transform:translateX(-50%);background:#172033dc;border-radius:14px;padding:9px 13px;font-size:13px;font-weight:800;white-space:nowrap;max-width:92vw;text-align:center}
+#controls{position:absolute;bottom:20px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-end}#stick{width:124px;height:124px;border-radius:50%;background:#17203355;border:3px solid #ffffffa0;position:relative;pointer-events:auto;touch-action:none}#knob{position:absolute;width:50px;height:50px;left:34px;top:34px;border-radius:50%;background:white;border:4px solid #ff5470;box-shadow:0 4px 0 #0003}#jump{pointer-events:auto;touch-action:none;width:86px;height:86px;border:0;border-radius:50%;background:#ffd166;color:#382900;font-size:16px;font-weight:1000;box-shadow:0 7px 0 #c58b27}#jump:active{transform:translateY(4px);box-shadow:0 3px 0 #c58b27}
+#overlay{position:fixed;inset:0;display:grid;place-items:center;background:linear-gradient(#10182788,#101827df);color:white;padding:22px;text-align:center}.panel{width:min(440px,100%);background:#172033f5;border:2px solid #ffffff45;border-radius:26px;padding:25px;box-shadow:0 14px 0 #080d18}h1{font-size:clamp(34px,9vw,52px);line-height:.95;margin:0 0 12px;color:#ffd166;text-shadow:0 4px 0 #a85d19}.panel p{line-height:1.45;color:#dbeafe}#start{border:0;border-radius:16px;padding:15px 25px;background:#ff5470;color:white;font-weight:1000;font-size:18px;box-shadow:0 6px 0 #a92745}.small{font-size:12px;color:#aabbd2!important}
 @media(min-width:800px){#controls{max-width:900px;margin:auto;left:calc(50% - 450px);right:calc(50% - 450px)}}
-</style>
-</head>
-<body>
-<div id="game"></div>
-<div id="hud">
- <div class="top"><div class="pill"><div id="level">BÖLÜM 1 · ÜRETİM HATTI</div>⚙️ PARÇA: <span id="score">0 / 10</span></div><div class="pill">🏁 HEDEF</div></div>
- <div id="message">Parçaları topla, engellere dikkat et!</div>
- <div id="controls"><div id="stick"><div id="knob"></div></div><button id="jump">ZIPLA</button></div>
-</div>
-<div id="overlay"><div class="panel"><h1>ÇILGIN<br>FABRİKA</h1><p>Minik işçinle üretim hattına dal! Parçaları topla, dönen engelleri aş ve bitiş kapısına ulaş.</p><p class="small">Telefon: Sol joystick ile hareket et, ZIPLA ile zıpla.<br>Bilgisayar: WASD / yön tuşları + Space</p><button id="start">FABRİKAYA GİR ▶</button></div></div>
+</style></head><body><div id="game"></div><div id="hud"><div class="top"><div class="pill">⚙️ PARÇALAR: <span id="score">0 / 10</span></div><div class="pill">🏁 BÖLÜM 1</div></div><div id="hint">Parçaları topla, engelleri zamanlayarak geç!</div><div id="controls"><div id="stick"><div id="knob"></div></div><button id="jump">ZIPLA</button></div></div>
+<div id="overlay"><div class="panel"><h1>ÇILGIN<br>FABRİKA</h1><p>Minik işçi Pofi ile renkli üretim hattını keşfet! Parçaları topla, hareketli çekiçleri dikkatle aş ve bitişe ulaş.</p><p class="small">Sol joystick: hareket · ZIPLA: zıplama<br>Bilgisayar: WASD / yön tuşları + Space</p><button id="start">OYUNA BAŞLA ▶</button></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-const mount=document.querySelector('#game'),scoreEl=document.querySelector('#score'),msg=document.querySelector('#message');
-const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf2);scene.fog=new THREE.Fog(0x9bdcf2,28,90);
-const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,150);
-const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;mount.appendChild(renderer.domElement);
-scene.add(new THREE.HemisphereLight(0xffffff,0x54718b,2));
-const sun=new THREE.DirectionalLight(0xffffff,2.3);sun.position.set(-8,16,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
-const mat=(c,r=.8)=>new THREE.MeshStandardMaterial({color:c,roughness:r});
-const floorMat=mat(0x657b86),yellow=mat(0xffc857),red=mat(0xef476f),blue=mat(0x3977c8),dark=mat(0x253247),mint=mat(0x06d6a0),skin=mat(0xffc7a1),white=mat(0xffffff);
-function box(w,h,d,m,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;scene.add(o);return o}
-function cyl(rt,rb,h,m,x,y,z,seg=16){const o=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),m);o.position.set(x,y,z);o.castShadow=true;scene.add(o);return o}
-box(18,1,100,floorMat,0,-.65,-42);
-for(let x of [-9,9]){box(.6,5,100,blue,x,1.8,-42);for(let z=-4;z>-90;z-=10){box(.8,1.1,1.4,yellow,x,1.1,z)}}
-for(let z=4;z>-90;z-=8){box(18,.18,.3,white,0,-.1,z)}
-// colorful factory structures
-for(let i=0;i<9;i++){let z=-8-i*9;box(3,5,3,i%2?red:yellow,i%2?-6:6,2.4,z);cyl(.7,.7,.5,dark,i%2?-6:6,5.1,z,12);box(2.2,.35,2.2,blue,i%2?-6:6,5.3,z)}
-// conveyor strips
-for(let z=-10;z>-82;z-=14){box(5,.35,5,dark,0,.05,z);for(let k=-2;k<=2;k++){let belt=box(.55,.12,4.6,k%2?yellow:white,k, .28,z);belt.rotation.y=.12}}
+const $=s=>document.querySelector(s),mount=$('#game'),scoreEl=$('#score'),hint=$('#hint');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bdcf2);scene.fog=new THREE.Fog(0x9bdcf2,35,105);
+const camera=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.1,180);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.outputColorSpace=THREE.SRGBColorSpace;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff,0x637b98,2.1));const sun=new THREE.DirectionalLight(0xffffff,2.4);sun.position.set(-7,16,9);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.72});
+const blue=M(0x3984d6),navy=M(0x263650),yellow=M(0xffc94f),pink=M(0xff5577),mint=M(0x36d6ad),skin=M(0xffc99f),white=M(0xffffff),black=M(0x253044),orange=M(0xff9855);
+function mesh(geo,mat,parent,x=0,y=0,z=0){const o=new THREE.Mesh(geo,mat);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function box(w,h,d,mat,x,y,z,parent=scene){return mesh(new THREE.BoxGeometry(w,h,d),mat,parent,x,y,z)}
+// Wide, safe factory runway
+box(17,.8,108,M(0x647b8c),0,-.55,-45);
+for(const x of [-8.6,8.6]){box(.55,4.2,108,blue,x,1.55,-45);for(let z=0;z>-99;z-=9)box(.65,.85,1.2,yellow,x,1.15,z)}
+for(let z=0;z>-100;z-=7)box(17,.12,.22,white,0,-.12,z);
+// colorful machinery in the background
+for(let i=0;i<12;i++){const z=-5-i*8.1,x=i%2?-6.6:6.6;box(2.4,3.7,2.8,i%3===0?pink:i%3===1?yellow:mint,x,1.5,z);box(1.5,.3,1.6,blue,x,3.55,z);const pipe=mesh(new THREE.TorusGeometry(.55,.13,8,16),yellow,scene,x,2.1,z+1.48);pipe.rotation.x=Math.PI/2}
+// conveyor belts with animated rollers
+const rollers=[];for(let z=-8;z>-92;z-=14){box(6,.3,5,navy,0,-.02,z);for(let x=-2.3;x<=2.31;x+=.75){const r=mesh(new THREE.CylinderGeometry(.17,.17,4.7,12),x%1?yellow:white,scene,x,.22,z);r.rotation.z=Math.PI/2;rollers.push(r)}}
+// cute worker character Pofi
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,2);
-const body=new THREE.Mesh(new THREE.BoxGeometry(.85,1.05,.52),red);body.position.y=1.05;body.castShadow=true;player.add(body);
-const head=new THREE.Mesh(new THREE.SphereGeometry(.43,20,16),skin);head.position.y=1.88;head.castShadow=true;player.add(head);
-const helmet=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.2,20),yellow);helmet.position.y=2.25;player.add(helmet);
-const brim=new THREE.Mesh(new THREE.BoxGeometry(1.05,.09,.55),yellow);brim.position.set(0,2.16,.1);player.add(brim);
-for(let x of [-.16,.16]){let eye=new THREE.Mesh(new THREE.SphereGeometry(.045,10,8),dark);eye.position.set(x,1.94,.39);player.add(eye)}
-for(let x of [-.25,.25]){let leg=box(.24,.55,.28,blue,x,.28,0);leg.parent=player;player.remove(leg)}
-function limb(w,h,d,m,x,y,z,parent){let o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);o.castShadow=true;parent.add(o);return o}
-const legs=[limb(.25,.55,.28,blue,-.24,.28,0,player),limb(.25,.55,.28,blue,.24,.28,0,player)];
-const arms=[limb(.22,.7,.24,skin,-.55,1.15,0,player),limb(.22,.7,.24,skin,.55,1.15,0,player)];
-// spinning hammers
-const hammers=[];
-for(let z of [-17,-36,-55,-72]){let pivot=new THREE.Group();pivot.position.set(0,2.1,z);scene.add(pivot);cyl(.3,.3,.45,dark,0,0,0,16).parent=pivot;let beam=box(5,.35,.45,red,0,0,0);beam.parent=pivot;for(let x of [-2.25,2.25]){let head=box(.8,.8,.8,yellow,x,0,0);head.parent=pivot}hammers.push(pivot)}
-// collectible gears
-const gears=[];for(let i=0;i<10;i++){let z=-9-i*7.4;let g=new THREE.Group();g.position.set((i%3-1)*2,.9,z);scene.add(g);let tor=new THREE.Mesh(new THREE.TorusGeometry(.38,.13,8,16),yellow);g.add(tor);let hub=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,.2,12),red);hub.rotation.x=Math.PI/2;g.add(hub);gears.push({g,got:false})}
-const goal=box(7,4,.5,mint,0,1.6,-84);box(7.5,.3,1,yellow,0,3.8,-84);
-let running=false,won=false,score=0,vy=0,onGround=true;const keys={};let joy={x:0,y:0};
-addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space')jump()});addEventListener('keyup',e=>keys[e.code]=false);
-function jump(){if(running&&onGround){vy=8.5;onGround=false}}
-const stick=document.querySelector('#stick'),knob=document.querySelector('#knob');let pointer=null;
-stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);moveJoy(e)});
-stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)moveJoy(e)});
-function moveJoy(e){let r=stick.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),max=38;if(len>max){dx*=max/len;dy*=max/len}joy.x=dx/max;joy.y=dy/max;knob.style.transform=`translate(${dx}px,${dy}px)`}
-function endJoy(e){if(pointer===e.pointerId){pointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}
-stick.addEventListener('pointerup',endJoy);stick.addEventListener('pointercancel',endJoy);document.querySelector('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
-document.querySelector('#start').onclick=()=>{document.querySelector('#overlay').style.display='none';running=true};
-function reset(){player.position.set(0,0,2);vy=0;score=0;won=false;gears.forEach(a=>{a.got=false;a.g.visible=true});scoreEl.textContent='0 / 10';msg.textContent='Tekrar dene! Parçaları topla.'}
-function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;
-hammers.forEach((h,i)=>h.rotation.y=Math.sin(t*1.8+i)*.9);
-gears.forEach(({g,got})=>{if(!got)g.rotation.y+=dt*2.2});
-if(running&&!won){let f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;let s=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;let v=new THREE.Vector3(s,0,-f);if(v.length()>1)v.normalize();player.position.x+=v.x*dt*7;player.position.z+=v.z*dt*7;player.position.x=THREE.MathUtils.clamp(player.position.x,-7.2,7.2);
-if(v.length()>.05){player.rotation.y=Math.atan2(v.x,v.z);legs[0].rotation.x=Math.sin(t*12)*.65;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-legs[0].rotation.x*.7;arms[1].rotation.x=-legs[1].rotation.x*.7}
-vy-=20*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
-gears.forEach(a=>{if(!a.got&&a.g.position.distanceTo(new THREE.Vector3(player.position.x,player.position.y+1,player.position.z))<1.25){a.got=true;a.g.visible=false;score++;scoreEl.textContent=score+' / 10';msg.textContent='Harika! Parça toplandı ✨'}});
-for(let h of hammers){h.updateMatrixWorld(true);const localPlayer=h.worldToLocal(new THREE.Vector3(player.position.x,player.position.y+1.05,player.position.z));const nearestX=THREE.MathUtils.clamp(localPlayer.x,-2.65,2.65);const hitDistance=Math.hypot(localPlayer.x-nearestX,localPlayer.z);if(hitDistance<0.72&&player.position.y<2.25){msg.textContent='Çarptın! Baştan başla';reset();break}}
-if(player.position.z<-81){won=true;msg.textContent='Fabrikayı tamamladın! 🎉';document.querySelector('#overlay').style.display='grid';document.querySelector('.panel h1').innerHTML='BAŞARDIN!';document.querySelector('.panel p').textContent='Parkuru bitirdin ve '+score+' parça topladın.';document.querySelector('#start').textContent='YENİDEN OYNA';document.querySelector('#start').onclick=()=>{reset();document.querySelector('#overlay').style.display='none';running=true}}
+const torso=new THREE.Group();player.add(torso);
+mesh(new THREE.SphereGeometry(.53,24,18),pink,torso,0,1.12,0).scale.set(1,.98,.72);
+mesh(new THREE.SphereGeometry(.42,24,18),skin,torso,0,1.92,.08);
+mesh(new THREE.SphereGeometry(.46,20,14),yellow,torso,0,2.27,.02).scale.set(1.12,.38,.9);
+mesh(new THREE.CylinderGeometry(.48,.48,.1,24),yellow,torso,0,2.22,.04);
+mesh(new THREE.SphereGeometry(.055,12,10),black,torso,-.15,1.98,.45);mesh(new THREE.SphereGeometry(.055,12,10),black,torso,.15,1.98,.45);
+const smile=mesh(new THREE.TorusGeometry(.105,.025,8,16,Math.PI),pink,torso,0,1.82,.46);smile.rotation.z=Math.PI;
+for(const x of [-.29,.29])mesh(new THREE.SphereGeometry(.09,12,10),orange,torso,x,1.82,.39);
+const badge=mesh(new THREE.BoxGeometry(.23,.24,.04),yellow,torso,0,1.2,.39);
+const arms=[new THREE.Group(),new THREE.Group()];arms.forEach((a,i)=>{a.position.set(i?-.48:.48,1.42,0);torso.add(a);mesh(new THREE.SphereGeometry(.17,16,12),pink,a,0,-.25,0);mesh(new THREE.SphereGeometry(.16,16,12),skin,a,0,-.49,.02)});
+const legs=[new THREE.Group(),new THREE.Group()];legs.forEach((l,i)=>{l.position.set(i?-.22:.22,.63,0);player.add(l);mesh(new THREE.CapsuleGeometry(.14,.38,4,8),blue,l,0,-.22,0);mesh(new THREE.SphereGeometry(.19,12,10),navy,l,0,-.43,.12)});
+const shadow=mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({color:0x24354a,transparent:true,opacity:.2}),scene,0,-.12,2);shadow.rotation.x=-Math.PI/2;
+// moving hammers: actual beam segment is the only dangerous part
+const hammers=[];for(const z of [-16,-35,-54,-73]){const p=new THREE.Group();p.position.set(0,1.72,z);scene.add(p);mesh(new THREE.CylinderGeometry(.32,.32,.45,16),navy,p);const beam=box(5,.34,.48,pink,0,0,0,p);for(const x of [-2.35,2.35]){mesh(new THREE.SphereGeometry(.43,16,12),yellow,p,x,0,0)}hammers.push({p,phase:Math.random()*6.28})}
+// floating collectible gears
+const gears=[];for(let i=0;i<10;i++){const g=new THREE.Group();g.position.set((i%2?2.7:-2.7),1.15,-8-i*8.1);scene.add(g);mesh(new THREE.TorusGeometry(.34,.12,8,18),yellow,g);mesh(new THREE.SphereGeometry(.13,12,10),pink,g);gears.push({g,got:false,baseY:1.15})}
+const goal=new THREE.Group();scene.add(goal);goal.position.set(0,0,-96);box(7,.35,.5,mint,0,3.2,0,goal);for(const x of [-3.2,3.2])box(.35,3.3,.5,yellow,x,1.5,0,goal);box(6,.12,.12,white,0,1.7,.02,goal);
+let active=false,won=false,score=0,vy=0,onGround=true,checkpointZ=2,invuln=0;const keys={};let joy={x:0,y:0};
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'){e.preventDefault();jump()}});addEventListener('keyup',e=>keys[e.code]=false);
+function jump(){if(active&&onGround){vy=8.7;onGround=false;hint.textContent='Hop! Güzel zıpladın ✨'}}
+const stick=$('#stick'),knob=$('#knob');let pointer=null;
+function setJoy(e){const r=stick.getBoundingClientRect();let dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy),m=39;if(len>m){dx*=m/len;dy*=m/len}joy.x=dx/m;joy.y=dy/m;knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+stick.addEventListener('pointerdown',e=>{pointer=e.pointerId;stick.setPointerCapture(pointer);setJoy(e)});stick.addEventListener('pointermove',e=>{if(pointer===e.pointerId)setJoy(e)});function release(e){if(pointer===e.pointerId){pointer=null;joy={x:0,y:0};knob.style.transform='translate(0,0)'}}stick.addEventListener('pointerup',release);stick.addEventListener('pointercancel',release);$('#jump').addEventListener('pointerdown',e=>{e.preventDefault();jump()});
+function start(){if(won)reset();$('#overlay').style.display='none';active=true}
+$('#start').onclick=start;
+function reset(){player.position.set(0,0,2);vy=0;score=0;won=false;checkpointZ=2;invuln=1.5;gears.forEach(a=>{a.got=false;a.g.visible=true});scoreEl.textContent='0 / 10';hint.textContent='Hadi Pofi, bu kez başaracaksın!'}
+function hitHammer(h){h.p.updateMatrixWorld(true);const c=h.p.worldToLocal(new THREE.Vector3(player.position.x,player.position.y+1.05,player.position.z));const nearX=THREE.MathUtils.clamp(c.x,-2.5,2.5);const horizontal=Math.hypot(c.x-nearX,c.z);return horizontal<.48 && Math.abs(c.y)<.78}
+const clock=new THREE.Clock();
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;
+hammers.forEach((h,i)=>{h.p.rotation.y=Math.sin(t*1.35+h.phase)*.95});gears.forEach(a=>{if(!a.got){a.g.rotation.y+=dt*2.1;a.g.position.y=a.baseY+Math.sin(t*2.8+a.g.position.z)*.13}});rollers.forEach(r=>r.rotation.x+=dt*3);
+if(active&&!won){if(invuln>0)invuln-=dt;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;const move=new THREE.Vector3(side,0,-forward);if(move.length()>1)move.normalize();const speed=6.2;player.position.x=THREE.MathUtils.clamp(player.position.x+move.x*speed*dt,-7.1,7.1);player.position.z+=move.z*speed*dt;player.position.z=Math.min(3,player.position.z);
+if(move.length()>.06){player.rotation.y=Math.atan2(move.x,move.z);legs[0].rotation.x=Math.sin(t*13)*.72;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-legs[0].rotation.x*.75;arms[1].rotation.x=-legs[1].rotation.x*.75;torso.position.y=.035+Math.abs(Math.sin(t*13))*.055}else{legs.forEach(l=>l.rotation.x*=.75);arms.forEach(a=>a.rotation.x*=.75);torso.position.y=Math.sin(t*2.2)*.025}
+vy-=21*dt;player.position.y+=vy*dt;if(player.position.y<=0){player.position.y=0;vy=0;onGround=true}
+shadow.position.x=player.position.x;shadow.position.z=player.position.z;shadow.scale.setScalar(1-player.position.y*.12);torso.rotation.z=THREE.MathUtils.lerp(torso.rotation.z,-move.x*.1,.12);torso.rotation.x=onGround?0:-.12;
+gears.forEach(a=>{if(!a.got&&Math.hypot(player.position.x-a.g.position.x,player.position.z-a.g.position.z)<.9&&Math.abs(player.position.y+1-a.g.position.y)<1.25){a.got=true;a.g.visible=false;score++;scoreEl.textContent=score+' / 10';hint.textContent='Parça senin! ✨'}})
+if(player.position.z<checkpointZ-12)checkpointZ=player.position.z;
+if(invuln<=0){for(const h of hammers){if(hitHammer(h)){player.position.set(0,0,checkpointZ+3);vy=0;onGround=true;invuln=1.6;hint.textContent='Çekiç değdi! Kontrol noktasından devam 💪';break}}}
+if(player.position.z<-93){won=true;active=false;hint.textContent='Harikasın! Fabrika tamamlandı 🎉';$('#overlay').style.display='grid';$('.panel h1').innerHTML='BAŞARDIN!';$('.panel p').textContent='Pofi parkuru bitirdi ve '+score+' parça topladı!';$('#start').textContent='YENİDEN OYNA'}
 }
-let target=new THREE.Vector3(player.position.x,player.position.y+2.3,player.position.z+5.5);let camPos=new THREE.Vector3(player.position.x,player.position.y+5.1,player.position.z+9.5);camera.position.lerp(camPos,.09);camera.lookAt(target);renderer.render(scene,camera)}
-const clock=new THREE.Clock();camera.position.set(0,6,12);camera.lookAt(0,1,0);animate();
+const target=new THREE.Vector3(player.position.x*.55,player.position.y+1.65,player.position.z-1.5);const camPos=new THREE.Vector3(player.position.x*.65,player.position.y+4.6,player.position.z+8.2);camera.position.lerp(camPos,.075);camera.lookAt(target);renderer.render(scene,camera)}
+camera.position.set(0,5,12);camera.lookAt(0,1,0);animate();
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body></html>
+</script></body></html>
