@@ -41,8 +41,36 @@ const badge=mesh(new THREE.BoxGeometry(.23,.24,.04),yellow,torso,0,1.2,.39);
 const arms=[new THREE.Group(),new THREE.Group()];arms.forEach((a,i)=>{a.position.set(i?-.48:.48,1.42,0);torso.add(a);mesh(new THREE.SphereGeometry(.17,16,12),pink,a,0,-.25,0);mesh(new THREE.SphereGeometry(.16,16,12),skin,a,0,-.49,.02)});
 const legs=[new THREE.Group(),new THREE.Group()];legs.forEach((l,i)=>{l.position.set(i?-.22:.22,.63,0);player.add(l);mesh(new THREE.CapsuleGeometry(.14,.38,4,8),blue,l,0,-.22,0);mesh(new THREE.SphereGeometry(.19,12,10),navy,l,0,-.43,.12)});
 const shadow=mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({color:0x24354a,transparent:true,opacity:.2}),scene,0,-.12,2);shadow.rotation.x=-Math.PI/2;
-// moving hammers: actual beam segment is the only dangerous part
-const hammers=[];for(const z of [-16,-35,-54,-73]){const p=new THREE.Group();p.position.set(0,1.72,z);scene.add(p);mesh(new THREE.CylinderGeometry(.32,.32,.45,16),navy,p);const beam=box(5,.34,.48,pink,0,0,0,p);for(const x of [-2.35,2.35]){mesh(new THREE.SphereGeometry(.43,16,12),yellow,p,x,0,0)}hammers.push({p,phase:Math.random()*6.28})}
+// Four different obstacle machines: a swinging arm, sliding press, spinning saw and steam gate
+const obstacles=[];
+{
+ const p=new THREE.Group();p.position.set(0,2.05,-16);scene.add(p);
+ box(.55,.65,.65,navy,0,1.05,0,p);
+ const arm=new THREE.Group();arm.position.set(0,.65,0);p.add(arm);
+ box(5,.34,.5,pink,0,0,0,arm);for(const x of [-2.35,2.35])mesh(new THREE.SphereGeometry(.4,16,12),yellow,arm,x,0,0);
+ obstacles.push({type:'swing',p,arm,phase:0});
+}
+{
+ const p=new THREE.Group();p.position.set(0,0,-35);scene.add(p);
+ box(3.4,.35,1.5,navy,0,3.25,0,p);
+ const press=box(3.1,.55,1.25,orange,0,2.75,0,p);
+ for(const x of [-1.25,1.25]){box(.18,3,.18,yellow,x,1.45,0,p);mesh(new THREE.CylinderGeometry(.12,.12,.35,12),pink,p,x,3.2,0)}
+ obstacles.push({type:'press',p,press,phase:1.2});
+}
+{
+ const p=new THREE.Group();p.position.set(0,1.05,-54);scene.add(p);
+ const wheel=mesh(new THREE.CylinderGeometry(.9,.9,.35,24),navy,p,0,0,0);wheel.rotation.z=Math.PI/2;
+ const disc=mesh(new THREE.CylinderGeometry(.72,.72,.4,12),pink,p,0,0,0);disc.rotation.z=Math.PI/2;
+ for(let i=0;i<8;i++){const a=i*Math.PI/4;const tooth=box(.22,.2,.7,yellow,Math.cos(a)*.78,Math.sin(a)*.78,0,p);tooth.rotation.z=a}
+ box(1.1,2.2,.65,blue,-1.55,-.3,0,p);box(1.1,2.2,.65,blue,1.55,-.3,0,p);
+ obstacles.push({type:'saw',p,wheel,disc,phase:.4});
+}
+{
+ const p=new THREE.Group();p.position.set(0,0,-73);scene.add(p);
+ for(const x of [-2.6,2.6]){box(.55,3.4,.7,navy,x,1.65,0,p);box(.7,.22,.85,mint,x,3.35,0,p)}
+ const jets=[];for(const x of [-1.7,0,1.7]){const jet=mesh(new THREE.CylinderGeometry(.22,.34,1.6,12),orange,p,x,.9,0);jets.push(jet);const ring=mesh(new THREE.TorusGeometry(.32,.08,8,16),yellow,p,x,.12,0);ring.rotation.x=Math.PI/2}
+ obstacles.push({type:'steam',p,jets,phase:2});
+}
 // floating collectible gears
 const gears=[];for(let i=0;i<10;i++){const g=new THREE.Group();g.position.set((i%2?4.1:-4.1),1.15,-8-i*8.1);scene.add(g);mesh(new THREE.TorusGeometry(.34,.12,8,18),yellow,g);mesh(new THREE.SphereGeometry(.13,12,10),pink,g);gears.push({g,got:false,baseY:1.15})}
 const goal=new THREE.Group();scene.add(goal);goal.position.set(0,0,-96);box(7,.35,.5,mint,0,3.2,0,goal);for(const x of [-3.2,3.2])box(.35,3.3,.5,yellow,x,1.5,0,goal);box(6,.12,.12,white,0,1.7,.02,goal);
@@ -61,10 +89,10 @@ $('#start').onclick=start;
 $('#pauseBtn').addEventListener('click',()=>{if(won)return;if(active){active=false;paused=true;$('#overlay').style.display='grid';$('.panel h1').textContent='DURAKLATILDI';$('.panel p').textContent='Pofi biraz soluklanıyor. Hazır olduğunda devam et!';$('#start').textContent='DEVAM ET ▶';$('#pauseBtn').textContent='▶'}else if(paused){$('#overlay').style.display='none';active=true;paused=false;$('#pauseBtn').textContent='Ⅱ'}});
 $('#soundBtn').addEventListener('click',()=>{soundOn=!soundOn;$('#soundBtn').textContent=soundOn?'🔊':'🔇';if(soundOn)beep(700,.08)});
 function reset(){player.position.set(0,0,2);vy=0;score=0;won=false;paused=false;active=false;checkpointZ=2;nextCheckpoint=0;invuln=1.5;gears.forEach(a=>{a.got=false;a.g.visible=true});jumpPads.forEach(p=>p.used=false);scoreEl.textContent='0 / 10';$('#progressFill').style.width='0%';$('.panel h1').innerHTML='ÇILGIN<br>FABRİKA';$('.panel p').textContent='Minik işçi Pofi ile renkli üretim hattını keşfet! Parçaları topla, hareketli çekiçleri dikkatle aş ve bitişe ulaş.';$('#start').textContent='OYUNA BAŞLA ▶';hint.textContent='Hadi Pofi, bu kez başaracaksın!'}
-function hitHammer(h){h.p.updateMatrixWorld(true);const c=h.p.worldToLocal(new THREE.Vector3(player.position.x,player.position.y+1.05,player.position.z));const nearX=THREE.MathUtils.clamp(c.x,-2.5,2.5);const horizontal=Math.hypot(c.x-nearX,c.z);return horizontal<.48 && Math.abs(c.y)<.78}
+function hitObstacle(o){o.p.updateMatrixWorld(true);const c=o.p.worldToLocal(new THREE.Vector3(player.position.x,player.position.y+1.05,player.position.z));if(o.type==='swing'){const q=o.arm.worldToLocal(new THREE.Vector3(player.position.x,player.position.y+1.05,player.position.z));const dx=Math.max(0,Math.abs(q.x)-2.5);return Math.hypot(dx,q.z)<.34&&Math.abs(q.y)<.95}if(o.type==='press'){return Math.abs(c.x)<1.72&&Math.abs(c.z)<.78&&player.position.y<2.15&&o.press.position.y<2.9}if(o.type==='saw'){return Math.abs(c.z)<.58&&Math.abs(c.x)<1.05&&player.position.y<2.05}if(o.type==='steam'){const lane=Math.round((player.position.x+1.7)/1.7);const x=-1.7+lane*1.7;const jet=o.jets[Math.max(0,Math.min(2,lane))];return Math.abs(player.position.x-x)<.48&&Math.abs(c.z)<.48&&jet.scale.y>.9&&player.position.y<2.4}return false}
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.035),t=clock.elapsedTime;
-hammers.forEach((h,i)=>{h.p.rotation.y=Math.sin(t*1.35+h.phase)*.95});gears.forEach(a=>{if(!a.got){a.g.rotation.y+=dt*2.1;a.g.position.y=a.baseY+Math.sin(t*2.8+a.g.position.z)*.13}});rollers.forEach(r=>r.rotation.x+=dt*3);
+obstacles.forEach((o,i)=>{const wave=Math.sin(t*1.45+o.phase);if(o.type==='swing')o.arm.rotation.y=wave*.92;if(o.type==='press')o.press.position.y=2.25+Math.max(0,wave)*.8;if(o.type==='saw'){o.disc.rotation.x+=dt*5;o.wheel.rotation.x+=dt*5}if(o.type==='steam')o.jets.forEach((j,k)=>{j.scale.y=.25+Math.max(0,Math.sin(t*2.2+o.phase+k*1.8))*1.15;j.position.y=j.scale.y*.55})});gears.forEach(a=>{if(!a.got){a.g.rotation.y+=dt*2.1;a.g.position.y=a.baseY+Math.sin(t*2.8+a.g.position.z)*.13}});rollers.forEach(r=>r.rotation.x+=dt*3);
 if(active&&!won){if(invuln>0)invuln-=dt;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y;let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joy.x;const move=new THREE.Vector3(side,0,-forward);if(move.length()>1)move.normalize();const speed=6.2;player.position.x=THREE.MathUtils.clamp(player.position.x+move.x*speed*dt,-7.1,7.1);player.position.z+=move.z*speed*dt;player.position.z=Math.min(3,player.position.z);
 if(move.length()>.06){player.rotation.y=Math.atan2(move.x,move.z);legs[0].rotation.x=Math.sin(t*13)*.72;legs[1].rotation.x=-legs[0].rotation.x;arms[0].rotation.x=-legs[0].rotation.x*.75;arms[1].rotation.x=-legs[1].rotation.x*.75;torso.position.y=.035+Math.abs(Math.sin(t*13))*.055}else{legs.forEach(l=>l.rotation.x*=.75);arms.forEach(a=>a.rotation.x*=.75);torso.position.y=Math.sin(t*2.2)*.025}
 for(const pad of jumpPads){if(!pad.used&&Math.abs(player.position.z-pad.z)<.65&&Math.abs(player.position.x)<.9&&player.position.y<.25){pad.used=true;vy=12;onGround=false;beep(980,.18);hint.textContent='SÜPER ZIPLAMA! 🚀'}}
@@ -73,7 +101,7 @@ shadow.position.x=player.position.x;shadow.position.z=player.position.z;shadow.s
 gears.forEach(a=>{if(!a.got&&Math.hypot(player.position.x-a.g.position.x,player.position.z-a.g.position.z)<.9&&Math.abs(player.position.y+1-a.g.position.y)<1.25){a.got=true;a.g.visible=false;score++;scoreEl.textContent=score+' / 10';hint.textContent='Parça senin! ✨';beep(820,.12)}})
 if(nextCheckpoint<checkpoints.length&&player.position.z<checkpoints[nextCheckpoint]){checkpointZ=checkpoints[nextCheckpoint];nextCheckpoint++;hint.textContent='Kontrol noktası kaydedildi! ✨';beep(760,.16)}
 $('#progressFill').style.width=(Math.min(100,Math.max(0,(-player.position.z/96)*100)))+'%';
-if(invuln<=0){for(const h of hammers){if(hitHammer(h)){player.position.set(0,0,checkpointZ+3);vy=0;onGround=true;invuln=1.6;beep(170,.22);hint.textContent='Çekiç değdi! Kontrol noktasından devam 💪';break}}}
+if(invuln<=0){for(const o of obstacles){if(hitObstacle(o)){player.position.set(0,0,checkpointZ+3);vy=0;onGround=true;invuln=1.6;beep(170,.22);hint.textContent='Makineye çarptın! Kontrol noktasından devam 💪';break}}}
 if(player.position.z<-93){won=true;active=false;$('#progressFill').style.width='100%';beep(920,.3);hint.textContent='Harikasın! Fabrika tamamlandı 🎉';$('#overlay').style.display='grid';$('.panel h1').innerHTML='BAŞARDIN!';$('.panel p').textContent='Pofi parkuru bitirdi ve '+score+' parça topladı!';$('#start').textContent='YENİDEN OYNA'}
 }
 const target=new THREE.Vector3(player.position.x*.55,player.position.y+1.65,player.position.z-1.5);const camPos=new THREE.Vector3(player.position.x*.65,player.position.y+4.6,player.position.z+8.2);camera.position.lerp(camPos,.075);camera.lookAt(target);renderer.render(scene,camera)}
