@@ -44,7 +44,7 @@ const shadow=mesh(new THREE.CircleGeometry(.52,24),new THREE.MeshBasicMaterial({
 // moving hammers: actual beam segment is the only dangerous part
 const hammers=[];for(const z of [-16,-35,-54,-73]){const p=new THREE.Group();p.position.set(0,1.72,z);scene.add(p);mesh(new THREE.CylinderGeometry(.32,.32,.45,16),navy,p);const beam=box(5,.34,.48,pink,0,0,0,p);for(const x of [-2.35,2.35]){mesh(new THREE.SphereGeometry(.43,16,12),yellow,p,x,0,0)}hammers.push({p,phase:Math.random()*6.28})}
 // floating collectible gears
-const gears=[];for(let i=0;i<10;i++){const g=new THREE.Group();g.position.set((i%2?2.7:-2.7),1.15,-8-i*8.1);scene.add(g);mesh(new THREE.TorusGeometry(.34,.12,8,18),yellow,g);mesh(new THREE.SphereGeometry(.13,12,10),pink,g);gears.push({g,got:false,baseY:1.15})}
+const gears=[];for(let i=0;i<10;i++){const g=new THREE.Group();g.position.set((i%2?4.1:-4.1),1.15,-8-i*8.1);scene.add(g);mesh(new THREE.TorusGeometry(.34,.12,8,18),yellow,g);mesh(new THREE.SphereGeometry(.13,12,10),pink,g);gears.push({g,got:false,baseY:1.15})}
 const goal=new THREE.Group();scene.add(goal);goal.position.set(0,0,-96);box(7,.35,.5,mint,0,3.2,0,goal);for(const x of [-3.2,3.2])box(.35,3.3,.5,yellow,x,1.5,0,goal);box(6,.12,.12,white,0,1.7,.02,goal);
 // clearly visible checkpoints and spring pads
 const checkpointGates=[];for(const z of [-30,-58,-84]){const gate=new THREE.Group();gate.position.z=z;scene.add(gate);box(.22,2.8,.25,mint,-7.4,1.35,0,gate);box(.22,2.8,.25,mint,7.4,1.35,0,gate);box(14.8,.22,.28,yellow,0,2.8,0,gate);checkpointGates.push(gate)}
